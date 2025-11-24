@@ -29,6 +29,7 @@ In this configuration, everything runs on the same machine. You can optionally c
 
 > [!WARNING]
 > In case you ever desire to upgrade from this deployment method to our "Recommended Setup", you will have to create a database dump, and bootstrap the new database in the Kubernetes cluster using it. This operation will also require you to recreate all search indices and reindex the site (which can be slow depending on the amount of content you host).
+> 
 > **Additionally, this option leaves very little room for growth.** If your site "outgrows" your server hardware, you may need to re-deploy everything from scratch, as opposed to seamless migration enabled in the "Recommended Setup".
 
 **Prerequisites:**
