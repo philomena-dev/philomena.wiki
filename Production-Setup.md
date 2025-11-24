@@ -11,11 +11,25 @@ Before deploying, consider the following:
 - What is your budget?
 - What volume of posts and visits are you expecting?
 - Do you intend to run Philomena long-term (for longer than 1 year)?
-- Do you intend to modify Philomena and operate a fork of the software?
 
 The answers to these questions will help inform your choice of deployment below.
 
 ## Minimal Deployment
+
+**Choose this option if...**
+- You are on a tight budget
+- You don't intend to run Philomena long-term
+- You intend to play around with Philomena with minimal commitment
+- You expect a small amount of users and content
+   - "Small" in this context refers to less than roughly 10,000 images, or 100 active users
+
+**Overview:**
+
+In this configuration, everything runs on the same machine. You can optionally configure it to use a proper domain name, as opposed to a local domain.
+
+> [!WARNING]
+> In case you ever desire to upgrade from this deployment method to our "Recommended Setup", you will have to create a database dump, and bootstrap the new database in the Kubernetes cluster using it. This operation will also require you to recreate all search indices and reindex the site (which can be slow depending on the amount of content you host).
+> **Additionally, this option leaves very little room for growth.** If your site "outgrows" your server hardware, you may need to re-deploy everything from scratch, as opposed to seamless migration enabled in the "Recommended Setup".
 
 **Prerequisites:**
 - One server
@@ -31,14 +45,15 @@ Notes:
 - In general, a "bigger" server is better
 - For minimal deployment, RAM is more important than CPU cores
 
-Perfect for very small instances, such as those which do not intend to host more than a few thousand images for a small group of users. Also good for instances which run without a domain name, accessible by IP. 
-
-> [!WARNING]
-> This option leaves **no room for growth.** A substantial increase in the volume of posts or visitors may require a redeployment.
-
 TODO: write the actual guide
 
 ## Recommended Deployment
+
+**Choose this option if...**
+- You intend to host a long-term / permanent Philomena instance
+- You require the best possible security
+- You expect a large amount of content and users
+   - Make sure to scale your server hardware in accordance with your expectations
 
 **Overview**
 
@@ -46,8 +61,6 @@ In this configuration, three servers are used:
 - App server (runs Philomena, OpenSearch, PostgreSQL, Valkey)
 - Web server (runs Caddy, Nginx, and serves as web ingress)
 - Proxy server (runs Go-Camo, Tinyproxy, and serves as web egress)
-
-Instead of three distinct servers, you may opt to use one "big server" and use virtualization (such as via [qemu](https://www.qemu.org/) or by using a virtualization-focused operating system, such as [Proxmox](https://proxmox.com/en/)) to split it into 3 VMs. The "recommended setup" tutorial applies to both of these cases.
 
 **Prerequisites:**
 - The app server
