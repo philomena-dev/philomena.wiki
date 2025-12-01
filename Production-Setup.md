@@ -14,7 +14,7 @@ Before deploying, consider the following:
 
 The answers to these questions will help inform your choice of deployment below.
 
-## Minimal Deployment
+## Docker Deployment (Not Recommended)
 
 **Choose this option if...**
 - You are on a tight budget
@@ -35,8 +35,7 @@ In this configuration, everything runs on the same machine. You can optionally c
 **Prerequisites:**
 - One server
    - At least 4 CPU cores
-   - At least 8 GB RAM
-     - 16 GB recommended for OpenSearch to function properly
+   - At least 16 GB RAM
    - At least 40 GB storage
      - Adjust this number based on the amount of content you wish to host
      - SSD is preferable to HDD, HDD is preferable to remote block storage
@@ -46,9 +45,11 @@ Notes:
 - In general, a "bigger" server is better
 - For minimal deployment, RAM is more important than CPU cores
 
-TODO: write the actual guide
+**Find more detailed instructions about the Docker-based deployment here:**
 
-## Recommended Deployment
+https://github.com/philomena-dev/philomena-docker
+
+## Kubernetes Deployment (Recommended)
 
 **Choose this option if...**
 - You intend to host a long-term / permanent Philomena instance
