@@ -97,6 +97,7 @@ With that out of the way: **all three sites use the Helm chart deployment.** The
 - **Main server:** the app, search engine, database, and supporting services, running on Kubernetes via [k3s](https://k3s.io).
 - **Proxy server:** the web server, in a simple Docker deployment. It talks to Cloudflare R2 storage and serves images without involving the app.
 - **Outbound proxy server:** tinyproxy and go-camo, also in Docker.
+
 The servers are connected over [Tailscale](https://tailscale.com); the free plan is all we need. We use `iptables` to firewall every server from the outside world, so that only port 22 is publicly reachable. The proxy server has exceptions for Cloudflare's IP ranges so that Cloudflare can reach it on port 443. We prefer IPv6 everywhere, but still keep an IPv4 stack because GitHub and ghcr.io don't support IPv6.
  
 For storage and backups:
