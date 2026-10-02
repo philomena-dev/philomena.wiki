@@ -76,6 +76,7 @@ Philomena always uses HTTPS in production, so your TLS certificate needs to cove
 - **A mail service** for account confirmations and password resets. Anything that accepts mail over SMTP works, whether it's your own mail server or a managed service such as [MXroute](https://mxroute.com). Pick one that doesn't add the sending client's address to outgoing mail, or your main server's address will end up in every message.
 - **[hCaptcha](https://www.hcaptcha.com/) keys**
 - **A [Tumblr API key](https://www.tumblr.com/docs/en/api/v2)**, used by the scraper
+
 **Optional:**
  
 - **S3-compatible object storage** for uploaded files, such as Cloudflare R2. Without it, files are kept on the main server.
