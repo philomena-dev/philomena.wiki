@@ -24,6 +24,7 @@ The Helm chart is for operators who want more control and are ready to manage th
 - You want to run a Philomena instance with the least possible hassle
 - You don't know Kubernetes (a perfectly fair and valid reason)
 - You want to explore Philomena without much commitment
+
 ### Choose the Helm chart if…
  
 - You already run a Kubernetes cluster, or plan to
@@ -31,6 +32,7 @@ The Helm chart is for operators who want more control and are ready to manage th
 - You're prepared to bring your own infrastructure (we can't provide or plan it for you)
 - You're comfortable with minimal hand-holding and few guard rails
 - You want better data redundancy and WAL-based backups
+
 ## What to expect
  
 Our setup guides assume you know at least the basics of Linux system administration. If you don't know how to operate a Linux server, please find someone who does. The guides are written to be straightforward and beginner-friendly, but there will be rough edges that "copy the command, paste it into the terminal, hit Enter" won't solve.
@@ -55,6 +57,7 @@ A **single server** works fine for a small, private, or evaluation site. The tra
 - **Storage:** at least 50 GB of SSD, NVMe recommended
   - If uploaded files are stored on the server rather than in object storage, add roughly 30 GB per 10,000 images
 - **Network:** outgoing internet access
+
 **Proxy server:**
  
 - A small VPS: 2 CPU cores, 2 GB RAM, and about 20 GB of storage (most of it for the CDN cache)
@@ -100,12 +103,15 @@ For storage and backups:
 - Cloudflare R2 is the main image storage.
 - Backblaze B2 holds a mirror of the image storage, along with database backups.
 - Backups and images are also regularly copied to the home servers of at least two site operators, so the site's data always lives on at least two physical drives.
+
 ## So how do I deploy Philomena?
  
 Pick a method and follow its guide. Each one has a far more detailed walkthrough:
  
 - [Docker Compose](https://github.com/philomena-dev/philomena-docker)
 - [Kubernetes / Helm chart](https://github.com/philomena-dev/helm-charts)
+
+
 If you get stuck, feel free to ask in the [philomena-docker discussions](https://github.com/philomena-dev/philomena-docker/discussions).
  
 Good luck, and try to have some fun!
