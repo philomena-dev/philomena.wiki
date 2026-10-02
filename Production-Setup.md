@@ -1,97 +1,110 @@
-# Deploying Production
-
-Setting Philomena up for production deployment is a bit more involved and will require some amount of manual work to do. **Do not run the development environment in production. It's insecure and not designed to be operated continuously.**
-
-In production, Philomena runs in Kubernetes (also known as k8s). We are well aware of the sentiment of "Kubernetes is difficult/bad/overkill," but bear with us. Based on our experience from Philomena instances in production (such as [Derpibooru](https://derpibooru.org), [Furbooru](https://furbooru.org), and [Tantabus](https://tantabus.ai)), and the challenges faced deploying and updating these sites, we determined a more standardized, declarative, and "off the shelf" solution would be the best way to deploy Philomena.
-
-We provide a [Helm chart repository](https://github.com/philomena-dev/charts) with everything you need to deploy Philomena to your Kubernetes cluster. This means everything you have to do in order to get Philomena up and running is to fill out some YAML files, and then run a couple of commands.
-
-Before deploying, consider the following:
-
-- What is your budget?
-- What volume of posts and visits are you expecting?
-- Do you intend to run Philomena long-term (for longer than 1 year)?
-
-The answers to these questions will help inform your choice of deployment below.
-
-## Docker Deployment (Not Recommended)
-
-**Choose this option if...**
-- You are on a tight budget
-- You don't intend to run Philomena long-term
-- You intend to play around with Philomena with minimal commitment
-- You expect a small amount of users and content
-   - "Small" in this context refers to less than roughly 10,000 images, or 100 active users
-
-**Overview:**
-
-In this configuration, everything runs on the same machine. You can optionally configure it to use a proper domain name, as opposed to a local domain.
-
+# Deploying Philomena in Production
+ 
+Running Philomena in production takes more effort than the development environment, and some of the setup is manual work.
+ 
 > [!WARNING]
-> In case you ever desire to upgrade from this deployment method to our "Recommended Setup", you will have to create a database dump, and bootstrap the new database in the Kubernetes cluster using it. This operation will also require you to recreate all search indices and reindex the site (which can be slow depending on the amount of content you host).
-> 
-> **Additionally, this option leaves very little room for growth.** If your site "outgrows" your server hardware, you may need to re-deploy everything from scratch, as opposed to seamless migration enabled in the "Recommended Setup".
-
-**Prerequisites:**
-- One server
-   - At least 4 CPU cores
-   - At least 16 GB RAM
-   - At least 40 GB storage
-     - Adjust this number based on the amount of content you wish to host
-     - SSD is preferable to HDD, HDD is preferable to remote block storage
-     - If you receive a high level of image traffic, HDD/block storage might become oversubscribed with requests
-
-Notes:
-- In general, a "bigger" server is better
-- For minimal deployment, RAM is more important than CPU cores
-
-**Find more detailed instructions about the Docker-based deployment here:**
-
-https://github.com/philomena-dev/philomena-docker
-
-## Kubernetes Deployment (Recommended)
-
-**Choose this option if...**
-- You intend to host a long-term / permanent Philomena instance
-- You require the best possible security
-- You expect a large amount of content and users
-   - Make sure to scale your server hardware in accordance with your expectations
-
-**Overview**
-
-In this configuration, three servers are used:
-- App server (runs Philomena, OpenSearch, PostgreSQL, Valkey)
-- Web server (runs Caddy, Nginx, and serves as web ingress)
-- Proxy server (runs Go-Camo, Tinyproxy, and serves as web egress)
-
-**Prerequisites:**
-- The app server
-   - At least 4 CPU cores
-   - At least 8 GB RAM
-     - 16 GB recommended for OpenSearch to function properly
-   - At least 40 GB SSD
-     - A cloud object storage provider is used to host image data in this deployment strategy (see below)
-     - This is sized to hold database and search engine contents
-- The web server
-  - At least 2 CPU cores
-  - At least 2 GB of RAM
-    * 4 GB or more recommended for improving cache hit rates
-  - At least 20 GB SSD 
-    * Can be sized down, but cache hit rates may decrease
-- The proxy server
-  - At least 2 CPU cores
-  - At least 2 GB of RAM   
-- A website domain and separate image CDN domain
-- An object storage bucket for images (we recommend [Cloudflare R2](https://www.cloudflare.com/developer-platform/products/r2/))
-- (optional) Cloudflare or similar service, with the website domain proxied
-   - DDoS protection will help keep your site operational against common denial-of-service vectors
-   - Anti-bot features provide some protection against abusive crawlers
-- (optional) An object storage bucket for redundant image storage (we recommend [Backblaze B2](https://www.backblaze.com/cloud-storage)]
-- (optional) An object storage bucket for database backups (Backblaze B2 recommended)
-
-Availability considerations:
-- A separate image CDN domain is used to protect the website domain from being globally blocked if malicious files are uploaded or proxied through Go-Camo (this is a hazard inherent to the widely-used [Google Safe Browsing](https://en.wikipedia.org/wiki/Google_Safe_Browsing) list)
-  - If this is not important to your threat model, the CDN domain could instead be organized as a subdomain of the website domain to save cost
-- Each server should ideally live on a distinct ISP, to minimize fate-sharing in the event the servers are targeted by network-level attacks
-
-TODO: write the actual guide
+> **Never run the development environment in production.** It is insecure and not designed to run continuously.
+ 
+## Choosing a deployment method
+ 
+There are two supported ways to deploy Philomena:
+ 
+| Method | Best for |
+| --- | --- |
+| **Docker Compose**, via [philomena-docker](https://github.com/philomena-dev/philomena-docker) | Most instances (**recommended**) |
+| **Kubernetes**, via [our Helm chart](https://github.com/philomena-dev/helm-charts) | Operators who run Kubernetes and want full control over their infrastructure |
+ 
+Docker Compose is our all-in-one, "batteries included" experience, and it's the right choice for the vast majority of Philomena instances. A single script, `philomena.sh`, installs the site, keeps it updated, and backs it up. Scheduled jobs and daily database backups run in their own containers, so there's nothing to wire up on the host.
+ 
+The Helm chart is for operators who want more control and are ready to manage their own infrastructure. In exchange, it offers maximum flexibility and better data redundancy.
+ 
+### Choose Docker Compose if…
+ 
+- You want an all-in-one, "batteries included" solution
+- You want to run a Philomena instance with the least possible hassle
+- You don't know Kubernetes (a perfectly fair and valid reason)
+- You want to explore Philomena without much commitment
+### Choose the Helm chart if…
+ 
+- You already run a Kubernetes cluster, or plan to
+- You want maximum flexibility
+- You're prepared to bring your own infrastructure (we can't provide or plan it for you)
+- You're comfortable with minimal hand-holding and few guard rails
+- You want better data redundancy and WAL-based backups
+## What to expect
+ 
+Our setup guides assume you know at least the basics of Linux system administration. If you don't know how to operate a Linux server, please find someone who does. The guides are written to be straightforward and beginner-friendly, but there will be rough edges that "copy the command, paste it into the terminal, hit Enter" won't solve.
+ 
+Each deployment repository lists its exact requirements. The sections below give a general picture of what you'll need either way.
+ 
+### Servers
+ 
+For a site that's open to the public, we recommend **two servers**: a main server and a proxy server.
+ 
+The **proxy server** is the only machine visitors and third parties ever talk to. It terminates TLS, serves and caches the CDN domain, proxies embedded external images, and makes every outgoing request the scraper needs. The **main server** holds the database and the application, and its address never appears anywhere. If the proxy server comes under attack, it can be replaced in minutes without touching any data.
+ 
+Keep the main server off the public internet entirely. The Docker deployment does this by connecting the two servers over a WireGuard tunnel, so the main server has no open ports at all.
+ 
+A **single server** works fine for a small, private, or evaluation site. The trade-off is that the address of the machine holding your data is public, and every fetch of a user-submitted URL comes from it. With the Docker deployment, you can add a proxy server later without reinstalling.
+ 
+**Main server** (or single server):
+ 
+- **OS:** Debian 13 (trixie) or similar, on x86_64 or arm64
+- **CPU:** at least 4 cores
+- **RAM:** at least 16 GB
+- **Storage:** at least 50 GB of SSD, NVMe recommended
+  - If uploaded files are stored on the server rather than in object storage, add roughly 30 GB per 10,000 images
+- **Network:** outgoing internet access
+**Proxy server:**
+ 
+- A small VPS: 2 CPU cores, 2 GB RAM, and about 20 GB of storage (most of it for the CDN cache)
+- Preferably at a **different hosting provider** than the main server
+Some larger deployments split the inbound proxy (the web server) and the outbound proxy (external images and scraper requests) onto separate machines, as Derpibooru does below. That takes a third, even smaller VPS.
+ 
+### Domains
+ 
+You'll need three hostnames: one for the site, one for the CDN, and one for proxied external images (e.g. `philomena.example`, `philomena-cdn.example` and `ext.philomena-cdn.example`). All three point at the proxy server, or at the single server.
+ 
+Keeping the CDN on a domain separate from the site's protects your main site: if someone uploads a malicious file, the domain serving it can end up [globally blocked](https://en.wikipedia.org/wiki/Google_Safe_Browsing), and you'd rather that be the CDN domain than your whole site. If that isn't a concern for you, subdomains of the site's domain work too (e.g. `cdn.philomena.example` and `ext.philomena.example`).
+ 
+Philomena always uses HTTPS in production, so your TLS certificate needs to cover all three hostnames.
+ 
+### External services
+ 
+**Required:**
+ 
+- **A mail service** for account confirmations and password resets. Anything that accepts mail over SMTP works, whether it's your own mail server or a managed service such as [MXroute](https://mxroute.com). Pick one that doesn't add the sending client's address to outgoing mail, or your main server's address will end up in every message.
+- **[hCaptcha](https://www.hcaptcha.com/) keys**
+- **A [Tumblr API key](https://www.tumblr.com/docs/en/api/v2)**, used by the scraper
+**Optional:**
+ 
+- **S3-compatible object storage** for uploaded files, such as Cloudflare R2. Without it, files are kept on the main server.
+- **A second bucket at another provider**, such as Backblaze B2, that every upload is copied to
+- **A DDoS protection service** such as Cloudflare in front of your domains
+## But how are Derpibooru, Furbooru and Tantabus deployed?
+ 
+Before this section influences your decisions, a word of caution.
+ 
+These sites are run by a team that has spent the better part of a decade learning from its mistakes and stubbing its toes on every possible corner. They're a good benchmark to compare against, but because of their unique position they also run a lot of custom code that would be irrelevant to a typical Philomena deployment. **Please don't blindly copy what we do.** We built the Docker Compose deployment precisely so that others could have something with far less hassle than what we went through.
+ 
+With that out of the way: **all three sites use the Helm chart deployment.** Their infrastructure is structured very similarly:
+ 
+- **Main server:** the app, search engine, database, and supporting services, running on Kubernetes via [k3s](https://k3s.io).
+- **Proxy server:** the web server, in a simple Docker deployment. It talks to Cloudflare R2 storage and serves images without involving the app.
+- **Outbound proxy server:** tinyproxy and go-camo, also in Docker.
+The servers are connected over [Tailscale](https://tailscale.com); the free plan is all we need. We use `iptables` to firewall every server from the outside world, so that only port 22 is publicly reachable. The proxy server has exceptions for Cloudflare's IP ranges so that Cloudflare can reach it on port 443. We prefer IPv6 everywhere, but still keep an IPv4 stack because GitHub and ghcr.io don't support IPv6.
+ 
+For storage and backups:
+ 
+- Cloudflare R2 is the main image storage.
+- Backblaze B2 holds a mirror of the image storage, along with database backups.
+- Backups and images are also regularly copied to the home servers of at least two site operators, so the site's data always lives on at least two physical drives.
+## So how do I deploy Philomena?
+ 
+Pick a method and follow its guide. Each one has a far more detailed walkthrough:
+ 
+- [Docker Compose](https://github.com/philomena-dev/philomena-docker)
+- [Kubernetes / Helm chart](https://github.com/philomena-dev/helm-charts)
+If you get stuck, feel free to ask in the [philomena-docker discussions](https://github.com/philomena-dev/philomena-docker/discussions).
+ 
+Good luck, and try to have some fun!
