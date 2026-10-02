@@ -62,6 +62,7 @@ A **single server** works fine for a small, private, or evaluation site. The tra
  
 - A small VPS: 2 CPU cores, 2 GB RAM, and about 20 GB of storage (most of it for the CDN cache)
 - Preferably at a **different hosting provider** than the main server
+
 Some larger deployments split the inbound proxy (the web server) and the outbound proxy (external images and scraper requests) onto separate machines, as Derpibooru does below. That takes a third, even smaller VPS.
  
 ### Domains
